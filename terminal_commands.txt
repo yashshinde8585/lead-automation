@@ -1,0 +1,53 @@
+# LeadPipeline — Terminal Commands Cheatsheet
+# Project Root: e:\seofox.io leads Project\lead-pipeline
+
+================================================================================
+1. SETUP & DEPENDENCIES
+================================================================================
+
+# Install all Python dependencies from requirements.txt
+py -m pip install -r requirements.txt
+
+# Manually install specific dependencies
+py -m pip install apify-client requests google-auth google-api-python-client beautifulsoup4 lxml httpx
+
+
+================================================================================
+2. SCRAPING LEADS (GOOGLE MAPS)
+================================================================================
+
+# Run the Google Maps scraper (uses queries/cities configured in scraper/config.py)
+# Note: Generates / updates "leads.json"
+py scraper/apify_scraper.py
+
+# Run scraper in unbuffered mode (forces output to print immediately in some consoles)
+py -u scraper/apify_scraper.py
+
+
+================================================================================
+3. ENRICHMENT (SEO AUDIT & WORDPRESS DETECTION)
+================================================================================
+
+# Run SEO Audit and WordPress detection on all leads stored in leads.json
+# Note: Enriches "leads.json" directly
+py -W ignore scraper/enrich_seo.py
+
+
+================================================================================
+4. CRM / GOOGLE SHEETS UPLOAD
+================================================================================
+
+# Append only the new WordPress-based leads from leads.json to the Google Sheet
+py -W ignore sheets/google_sheets.py
+
+# Wipe the Google Sheet completely and write all WordPress leads from scratch (Clean Slate)
+py -W ignore sheets/google_sheets.py --clear
+
+
+================================================================================
+5. TESTING & UTILITIES
+================================================================================
+
+# Test the SEO Audit & WordPress Detection standalone on any URL:
+py scraper/seo_audit.py "https://wordpress.org"
+py scraper/seo_audit.py "https://example.com"
