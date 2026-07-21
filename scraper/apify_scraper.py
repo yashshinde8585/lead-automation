@@ -1,10 +1,4 @@
-# Google Maps Lead Scraper using Apify
-# Documentation: https://docs.apify.com/platform/actors/running
-import requests
-import json
-import os
-import sys
-# Google Maps Lead Scraper using Apify
+# Google Maps Lead Scraper using Apify / Crawlee Fallback
 # Documentation: https://docs.apify.com/platform/actors/running
 import requests
 import json
@@ -16,8 +10,15 @@ import io
 # Fix Windows terminal Unicode encoding
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
-from config import APIFY_API_KEY, SEARCH_QUERIES, TARGET_CITIES
+from config import APIFY_API_KEY, SEARCH_QUERIES, TARGET_CITIES, MAX_RESULTS
 from seo_audit import audit_website
+
+try:
+    sys.path.insert(0, 'scraper')
+    from crawlee_scraper import scrape_leads_local
+    HAS_LOCAL_SCRAPER = True
+except ImportError:
+    HAS_LOCAL_SCRAPER = False
 
 ACTOR_ID = "nwua9Gu5YrADL7ZDj"  # crawler-google-places by Compass
 BASE_URL = f"https://api.apify.com/v2/acts/{ACTOR_ID}/runs"
@@ -155,11 +156,17 @@ if __name__ == "__main__":
                     continue
 
                 print(f"\n[SEARCH] Searching: {query} in {city}")
-                success, leads = scrape_leads(query, city)
+                success, leads = scrape_leads(query, city, MAX_RESULTS)
                 
                 if not success:
-                    print(f"   [ERROR] Scraper run failed for '{query}' in {city}. Will retry next time.")
-                    continue
+                    print(f"   [ERROR] Apify scraper run failed for '{query}' in {city}.")
+                    if HAS_LOCAL_SCRAPER:
+                        print("   [INFO] Falling back to local Crawlee scraper...")
+                        success, leads = scrape_leads_local(query, city, MAX_RESULTS)
+                    
+                    if not success:
+                        print(f"   [ERROR] Local Crawlee scraper also failed or not available for '{query}' in {city}. Skipping.")
+                        continue
 
                 print(f"   Found: {len(leads)} raw leads")
                 
