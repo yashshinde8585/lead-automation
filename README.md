@@ -1,166 +1,233 @@
-<div align="center">
-  <img src="https://img.shields.io/badge/100%25-FREE_FOREVER-22d3ee?style=for-the-badge&logo=github&logoColor=white&labelColor=03050a" alt="100% FREE FOREVER" />
-  <img src="https://img.shields.io/badge/OPEN-SOURCE-2ef2c3?style=for-the-badge&logo=opensourceinitiative&logoColor=white&labelColor=03050a" />
-  <img src="https://img.shields.io/badge/MIT-LICENSE-f6c76a?style=for-the-badge&labelColor=03050a" />
-</div>
+# LeadPipeline
 
-# 🚀 LeadPipeline — The 100% Free Apollo Alternative
+LeadPipeline is an open-source Python toolset that automates local B2B lead generation from start to finish. It handles scraping Google Maps, storing leads in Google Sheets, sending personalized cold emails, hosting a demo landing page, and tracking replies via IMAP.
 
-**Scrape → Pitch → Demo → Close.** The only complete open-source sales pipeline. No credit card. No trial. No $49/mo. Just results.
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![GitHub stars](https://img.shields.io/github/stars/AI-Invention/lead-pipeline)](https://github.com/AI-Invention/lead-pipeline/stargazers)
 
-> **💰 Save $588/year vs Apollo.** Same pipeline. Zero cost. Self-hosted. Forever.
+## Overview
 
-## ❓ Why LeadPipeline?
+Most outreach tools only cover one step of the sales process, requiring separate subscriptions for scraping, CRM storage, and email sequencing. LeadPipeline connects these steps into a single self-hosted workflow using Python and free service tiers:
 
-In 2026, paying $49/mo for lead generation is unnecessary. Big companies are going open-source. So should you.
-
-Most tools only do ONE thing — scrape leads, OR send emails, OR track replies. LeadPipeline is the first to deliver the **complete pipeline** — free:
-
-```
-Google Maps Scraper → Google Sheets CRM → Personalized Pitches → Demo Showcase → Reply Tracking
+```text
+Google Maps Scraper -> Google Sheets CRM -> Personalized Emails -> Demo Page -> Reply Tracking
 ```
 
-**Zero API costs. Zero subscriptions. Just Python + free tools.**
+By running this locally with free tiers (Apify, Google Sheets, and your own SMTP provider), you can avoid paying $32 to $49 per month for commercial alternatives like Lemlist or Apollo.io.
 
-## ⚡ Quick Start
+## Prerequisites
 
-```bash
-# 1. Clone
-git clone https://github.com/AI-Invention/lead-pipeline.git
-cd lead-pipeline
+Before you begin, make sure you have the following:
 
-# 2. Install
-pip install -r requirements.txt
+- Python 3.10 or higher
+- Git
+- A free [Apify](https://apify.com) account ($5/month in free credits)
+- A Google Cloud account with Google Sheets API enabled
+- An email account with SMTP and IMAP access (such as Gmail or Hostinger)
+- Docker (optional, for hosting the demo landing page locally or on a VPS)
 
-# 3. Configure
-cp scraper/config.py.example scraper/config.py
-cp outreach/config.py.example outreach/config.py
-# Edit config.py with your API keys + SMTP credentials
+## Quick Start
 
-# 4. Run
-python scraper/apify_scraper.py     # Scrape Google Maps leads
-python outreach/pitch_sender.py     # Send personalized emails
-python demo/deploy_landing.sh       # Deploy demo showcase
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/AI-Invention/lead-pipeline.git](https://github.com/AI-Invention/lead-pipeline.git)
+   cd lead-pipeline
+   ```
+
+2. Create a virtual environment and install dependencies:
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows, use: venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+
+3. Copy the example configuration files:
+   ```bash
+   cp scraper/config.py.example scraper/config.py
+   cp outreach/config.py.example outreach/config.py
+   ```
+
+4. Add your API keys, Google Sheet ID, and SMTP credentials to the copied config files.
+
+5. Run the pipeline scripts:
+   ```bash
+   python scraper/apify_scraper.py     # Scrape Google Maps leads
+   python outreach/pitch_sender.py     # Send personalized emails
+   python outreach/reply_checker.py    # Check inbox for replies and bounces
+   bash demo/deploy_landing.sh         # Deploy the demo page
+   ```
+
+## Architecture
+
+```text
++-----------------+     +------------------+     +------------------+
+|  Google Maps    | --> |  Google Sheets   | --> |  SMTP Email      |
+|  Scraper        |     |  CRM Database    |     |  Outreach        |
+|  (Apify Free)   |     |  (Free Tier)     |     |  (Gmail/Hostinger|
++-----------------+     +------------------+     +------------------+
+                                                          |
+                                                          v
++-----------------+     +------------------+     +------------------+
+|  Reply Tracker  | <-- |  Demo Showcase   | <-- |  Prospect Views  |
+|  (IMAP Scanner) |     |  (Static HTML)   |     |  Demo Page       |
++-----------------+     +------------------+     +------------------+
 ```
 
-## 🏗️ Architecture
+## Project Structure
 
-```
-┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
-│  Google Maps    │ ──► │  Google Sheets   │ ──► │  SMTP Email     │
-│  Scraper        │     │  (CRM Database)  │     │  (Pitch)        │
-│  (Apify/Free)   │     │  Free tier       │     │  Hostinger/Gmail │
-└─────────────────┘     └──────────────────┘     └─────────────────┘
-                                                          │
-                                                          ▼
-┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
-│  Reply          │ ◄── │  Demo            │ ◄── │  Client         │
-│  Tracker        │     │  Showcase        │     │  Views Demo     │
-│  (IMAP check)   │     │  (Static HTML)   │     │                  │
-└─────────────────┘     └──────────────────┘     └─────────────────┘
-```
-
-## 📦 What's Inside
-
-| Component | File | What It Does |
-|-----------|------|-------------|
-| 🔍 **Scraper** | `scraper/apify_scraper.py` | Scrapes Google Maps for businesses (name, phone, website, address) |
-| 📊 **CRM** | `sheets/google_sheets.py` | Writes leads to Google Sheets — free tier (15 GB) |
-| ✉️ **Outreach** | `outreach/pitch_sender.py` | Personalized cold emails via SMTP with BCC tracking |
-| 🌐 **Demo** | `demo/landing.html` | Luxury dark-theme landing page to showcase client demos |
-| 📬 **Reply** | `outreach/reply_checker.py` | IMAP inbox scanner — detects bounces + warm replies |
-
-## 🎨 Demo Showcase Landing
-
-Every pitch includes a link to YOUR demo landing page:
-
-```
-https://demo.yourdomain.com/
+```text
+lead-pipeline/
+├── scraper/
+│   ├── apify_scraper.py        # Scrapes Google Maps business listings
+│   └── config.py.example       # Template for Apify API key and search queries
+├── sheets/
+│   ├── google_sheets.py        # Reads and writes lead records to Google Sheets
+│   └── credentials.json        # Google Service Account key (not tracked in Git)
+├── outreach/
+│   ├── pitch_sender.py         # Sends personalized cold emails via SMTP with BCC
+│   ├── reply_checker.py        # Scans IMAP inbox for bounces and prospect replies
+│   └── config.py.example       # Template for SMTP/IMAP credentials and email copy
+├── demo/
+│   ├── landing.html            # Static dark-theme HTML page for client demos
+│   ├── Dockerfile              # Container setup for static hosting
+│   ├── deploy_landing.sh       # Deployment helper script
+│   └── preview.png             # Screenshot of the demo page
+├── requirements.txt            # Python package dependencies
+└── README.md
 ```
 
-Multiple client demos, one beautiful page. Dark theme, gradient accents, professional cards.
+## Configuration
 
-![Demo Preview](demo/preview.png)
+### `scraper/config.py`
+Store your Apify token, target search terms, and location filters here:
 
-## 🛠️ Setup Guide
+```python
+APIFY_API_TOKEN = "your_apify_api_token"
+SEARCH_QUERY = "dental clinics in Austin, TX"
+MAX_RESULTS = 50
+GOOGLE_SHEET_ID = "your_google_sheet_id"
+```
 
-### 1. Apify API Key (Free Tier)
-1. Sign up at [apify.com](https://apify.com) — free $5/month
-2. Get API key from Settings → Integrations
-3. Add to `scraper/config.py`
+### `outreach/config.py`
+Store your SMTP and IMAP settings, sender details, and demo URL here:
+
+```python
+SMTP_HOST = "smtp.gmail.com"
+SMTP_PORT = 587
+IMAP_HOST = "imap.gmail.com"
+EMAIL_ADDRESS = "you@yourdomain.com"
+EMAIL_PASSWORD = "your_app_password"
+BCC_ADDRESS = "tracking@yourdomain.com"
+DEMO_URL = "[https://demo.yourdomain.com/](https://demo.yourdomain.com/)"
+```
+
+Keep both `config.py` files and `sheets/credentials.json` out of version control. They are listed in `.gitignore` by default.
+
+## Setup Guide
+
+### 1. Apify API Key
+1. Create a free account at [apify.com](https://apify.com).
+2. Go to **Settings > Integrations** and copy your API token.
+3. Paste the token into `scraper/config.py`.
 
 ### 2. Google Sheets API
-1. Create service account at [Google Cloud Console](https://console.cloud.google.com)
-2. Enable Google Sheets API
-3. Download JSON key → save to `sheets/credentials.json`
-4. Share your Sheet with the service account email
+1. Open the [Google Cloud Console](https://console.cloud.google.com) and create a new project.
+2. Enable the **Google Sheets API** under **APIs & Services > Library**.
+3. Create a Service Account under **IAM & Admin > Service Accounts**.
+4. Generate a JSON key for that service account, download it, and save it as `sheets/credentials.json`.
+5. Create a new Google Sheet and share it with the service account email address (granting **Editor** permissions).
+6. Copy the Sheet ID from the URL and add it to `scraper/config.py`.
 
-### 3. SMTP Setup
-- **Gmail:** Use App Password (Settings → Security → 2FA → App Passwords)
-- **Hostinger:** Use your business email credentials
-- Add to `outreach/config.py`
+### 3. SMTP and IMAP Credentials
+- **Gmail:** Enable 2-Factor Authentication on your Google account, then generate an App Password under **Settings > Security > 2FA > App Passwords**. Use this 16-character password in `outreach/config.py`.
+- **Hostinger (or custom domain):** Use your standard business email address, password, and your host's SMTP/IMAP server addresses.
 
-### 4. Demo Landing Page
+### 4. Hosting the Demo Page
+To run the demo page in Docker:
+
 ```bash
-# Deploy with Docker
 cd demo
 docker build -t demo-landing .
 docker run -d -p 80:80 --name demo-landing demo-landing
 ```
 
-Or deploy to any static host (Netlify, Vercel, GitHub Pages).
+If you prefer managed static hosting, deploy the `demo/` directory directly to Netlify, Vercel, or GitHub Pages.
 
-## 🌍 Real-World Use Cases
+## Usage
 
-- **Marketing agencies:** Generate leads for 10+ clients simultaneously
-- **Freelancers:** Find + pitch 50 businesses daily — automated
-- **SaaS startups:** Build your first 100-customer pipeline
-- **AI agents:** Integrate with your existing agent for end-to-end sales
+Run the scripts in order for a full campaign cycle:
 
-## 💰 Pricing — $0 vs $588/year
+1. **Collect leads:**
+   ```bash
+   python scraper/apify_scraper.py
+   ```
+   Pulls business names, phone numbers, websites, and addresses from Google Maps and appends them to your Google Sheet.
 
-| | Apollo.io | Lemlist | **LeadPipeline** |
-|---|:---:|:---:|:---:|
-| **Monthly Cost** | $49 | $32 | **$0** |
-| **Annual Cost** | $588 | $384 | **$0** |
-| Google Maps Scraper | Basic | ❌ | ✅ Full |
-| Email Outreach | ✅ | ✅ | ✅ Unlimited |
-| Reply Tracking | ✅ | ✅ | ✅ |
-| Demo Showcase | ❌ | ❌ | ✅ |
-| Open Source | ❌ | ❌ | ✅ |
-| Self-Hosted | ❌ | ❌ | ✅ |
-| No Credit Card | ❌ | ❌ | ✅ |
+2. **Send outreach emails:**
+   ```bash
+   python outreach/pitch_sender.py
+   ```
+   Reads uncontacted rows from your Google Sheet, sends a personalized email linking to your demo page, and marks the row as contacted.
 
-> **🆓 Forever free. No catch. No credit card. No "free trial" that expires. Just clone and run.**
+3. **Track replies and bounces:**
+   ```bash
+   python outreach/reply_checker.py
+   ```
+   Connects to your inbox via IMAP, flags bounced addresses, and updates your Google Sheet when a prospect replies.
 
-## 🗺️ 2026 Roadmap — What Big Companies Are Building
+## Demo Showcase
 
-- [x] Google Maps scraping (Apify)
+Every outgoing email can include a link to your self-hosted demo page (for example, `https://demo.yourdomain.com/`). The included `demo/landing.html` template uses a dark theme with card layouts so you can display multiple client demos on a single page.
+
+
+## Common Use Cases
+
+- **Agencies:** Run separate lead lists for multiple clients without paying per-seat software fees.
+- **Freelancers:** Automate daily prospecting and outreach to local businesses.
+- **Early-Stage Startups:** Build an initial outbound sales list while keeping overhead low.
+- **Developers and AI Workflows:** Connect the scripts to existing automation agents to handle prospecting end to end.
+
+## Feature and Cost Comparison
+
+| Feature | Apollo.io | Lemlist | LeadPipeline |
+| :--- | :---: | :---: | :---: |
+| **Monthly Cost** | $49 | $32 | $0 (uses free tiers) |
+| **Annual Cost** | $588 | $384 | $0 |
+| **Google Maps Scraping** | Basic | No | Yes |
+| **Email Outreach** | Yes | Yes | Yes (subject to SMTP limits) |
+| **Reply Tracking** | Yes | Yes | Yes |
+| **Demo Landing Page** | No | No | Yes |
+| **Open Source & Self-Hosted** | No | No | Yes |
+| **Credit Card Required** | Yes | Yes | No |
+
+## Troubleshooting and Limits
+
+- **Email sending limits:** Free Gmail accounts are generally limited to 500 emails per day (and lower for new accounts). Keep daily volume modest and add delays between emails to protect deliverability.
+- **Apify free credits:** The free tier includes $5/month in platform usage. If a scrape stops early, check your remaining credit balance in the Apify dashboard.
+- **Google Sheets permission errors:** If `google_sheets.py` returns a `403 Forbidden` error, confirm that you shared the target spreadsheet with the exact `client_email` listed inside `sheets/credentials.json`.
+
+## 2026 Roadmap
+
+Completed:
+- [x] Google Maps scraping via Apify
+- [x] Google Sheets CRM integration
 - [x] SMTP email outreach
-- [x] Google Sheets CRM
-- [x] Demo landing page
-- [x] Reply tracking (IMAP)
-- [ ] Web UI dashboard (coming Q3 2026)
-- [ ] LinkedIn lead finder (coming Q3 2026)
-- [ ] AI-powered pitch personalization (coming Q3 2026)
-- [ ] Multi-channel (WhatsApp, SMS)
+- [x] Static demo landing page
+- [x] IMAP reply and bounce tracking
 
-**Watch this repo for the hosted SaaS launch!**
+Planned for Q3 2026:
+- [ ] Web UI dashboard
+- [ ] LinkedIn lead finder
+- [ ] AI-assisted email personalization
+- [ ] Multi-channel outreach (WhatsApp and SMS)
 
-## 🤝 Contributing
+A hosted version is also planned for users who prefer not to self-host. Watch this repository for updates.
 
-Open an issue or PR! We're building the best free lead gen pipeline. All contributions welcome.
+## Contributing
 
-## 📄 License
+Contributions are welcome. If you find a bug, have a feature request, or want to improve the documentation:
 
-MIT — use freely, modify, sell. Just credit AI Invention.
-
----
-
-### ⭐ Star this repo if you find it useful!
-
-Built with ❤️ by [AI Invention](https://aiinvention.tech)
+1. Fork the repository.
+2. Create a feature branch (`git checkout -b feature/your-feature`).
+3. Commit your changes (`git commit -m "Add your feature"`).
+4. Push to your branch (`git push origin feature/your-feature`).
+5. Open a pull request.
